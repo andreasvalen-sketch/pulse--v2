@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — AI Finansavis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--bg2:#0c0f1a;--bg3:#111520;--card:#0f1322;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --teal:#00e5b8;--teal2:rgba(0,229,184,0.12);--teal3:rgba(0,229,184,0.06);
+  --red:#ff3d5a;--red2:rgba(255,61,90,0.12);
+  --amber:#ffb830;--amber2:rgba(255,184,48,0.12);
+  --purple:#8b7cf8;--purple2:rgba(139,124,248,0.12);
+  --text:#e8ecf5;--text2:#7d8ea8;--text3:#3a4459;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+.masthead{border-bottom:1px solid var(--border2);padding:0 clamp(16px,4vw,60px);position:sticky;top:0;z-index:100;background:rgba(7,9,15,.97);backdrop-filter:blur(20px)}
+.mh-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.logo{font-family:var(--serif);font-size:32px;font-weight:900;color:var(--teal);letter-spacing:-1px}
+.mh-date{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.live-b{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--teal);letter-spacing:1px;text-transform:uppercase}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:lp 1.5s ease-in-out infinite}
+@keyframes lp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+.ticker-wrap{padding:8px 0;overflow:hidden}
+.ticker-inner{display:flex;gap:28px;animation:ts 45s linear infinite;white-space:nowrap;width:max-content}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes ts{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ti{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px}
+.ti-n{color:var(--text2)}.ti-p{color:var(--text);font-weight:500}.ti-c{font-size:10px;font-weight:500}
+.up{color:var(--teal)}.dn{color:var(--red)}.sep{color:var(--text3)}
+
+.page{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,60px)}
+
+.breaking{background:var(--red2);border:1px solid rgba(255,61,90,.25);border-radius:6px;padding:10px 16px;margin:20px 0 0;display:flex;align-items:center;gap:12px}
+.br-tag{background:var(--red);color:#fff;font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:3px;flex-shrink:0}
+.br-txt{font-size:13px;color:var(--text);line-height:1.4}
+.br-txt strong{color:var(--red)}
+
+.refbar{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;margin-top:8px}
+.ref-info{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.ref-info span{color:var(--teal)}
+.ref-btn{background:var(--teal2);border:1px solid rgba(0,229,184,.2);color:var(--teal);font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:6px;cursor:pointer;transition:all .2s}
+.ref-btn:hover{background:rgba(0,229,184,.2)}
+.ref-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.front-grid{display:grid;grid-template-columns:1fr 340px;gap:32px;padding:24px 0;border-bottom:1px solid var(--border)}
+@media(max-width:900px){.front-grid{grid-template-columns:1fr}}
+.lead{border-right:1px solid var(--border);padding-right:32px}
+@media(max-width:900px){.lead{border-right:none;padding-right:0}}
+
+.kicker{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.kicker::after{content:'';flex:1;height:1px;background:rgba(0,229,184,.2)}
+.lead-h{font-family:var(--serif);font-size:clamp(24px,4vw,44px);font-weight:900;line-height:1.1;color:var(--text);margin-bottom:14px;letter-spacing:-.5px}
+.lead-h em{color:var(--teal);font-style:italic}
+.byline{font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:18px}
+.byline span{color:var(--teal)}
+.body{font-size:15px;line-height:1.85;color:var(--text2)}
+.body p{margin-bottom:14px}.body p:last-child{margin-bottom:0}
+.body strong{color:var(--text);font-weight:500}
+
+.impact-box{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:18px;margin:22px 0}
+.imp-title{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.imp-row{display:flex;align-items:baseline;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.imp-row:last-child{border-bottom:none;padding-bottom:0}
+.imp-lbl{font-size:12px;color:var(--text2)}
+.imp-val{font-family:var(--mono);font-size:14px;font-weight:500}
+
+.sb-hdr{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding-bottom:8px;border-bottom:1px solid var(--border2);margin-bottom:14px}
+.sb-sec{margin-bottom:28px}
+.mkt-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.mkt-row:last-child{border-bottom:none}
+.mkt-name{font-size:13px;color:var(--text);font-weight:500}
+.mkt-ex{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:1px}
+.mkt-p{font-family:var(--mono);font-size:13px;font-weight:500;text-align:right}
+.mkt-c{font-family:var(--mono);font-size:11px;margin-top:2px;text-align:right}
+.mini{padding:12px 0;border-bottom:1px solid var(--border)}.mini:last-child{border-bottom:none}
+.mini-tag{font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.mini-h{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:5px}
+.mini-b{font-size:12px;color:var(--text2);line-height:1.6}
+
+.second-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--border)}
+@media(max-width:900px){.second-row{grid-template-columns:1fr}}
+.art-kicker{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.art-h{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.25;color:var(--text);margin-bottom:10px}
+.art-b{font-size:13px;color:var(--text2);line-height:1.7}
+
+.explain-sec{padding:28px 0;border-bottom:1px solid var(--border)}
+.exp-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.exp-title{font-family:var(--serif);font-size:22px;font-weight:700}
+.ai-chip{background:var(--teal2);border:1px solid rgba(0,229,184,.2);color:var(--teal);font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.exp-grid{grid-template-columns:1fr}}
+
+.ec{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:border-color .2s,transform .15s;position:relative;overflow:hidden}
+.ec:hover{border-color:var(--border2);transform:translateY(-2px)}
+.ec::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ec.teal::before{background:var(--teal)}.ec.red::before{background:var(--red)}
+.ec.amber::before{background:var(--amber)}.ec.purple::before{background:var(--purple)}
+.ec-q{font-size:11px;color:var(--text2);margin-bottom:8px;font-family:var(--mono)}
+.ec-h{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:10px}
+.ec-prev{font-size:12px;color:var(--text2);line-height:1.6}
+.ec-full{margin-top:14px;display:none;font-size:13px;color:var(--text2);line-height:1.75;border-top:1px solid var(--border);padding-top:12px}
+.ec-full p{margin-bottom:10px}.ec-full p:last-child{margin-bottom:0}
+.ec-full strong{color:var(--text);font-weight:500}
+.disc{font-size:11px;color:var(--text3);margin-top:10px;font-style:italic}
+.exp-btn{margin-top:12px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--teal);cursor:pointer;display:flex;align-items:center;gap:5px;background:none;border:none}
+.arr{transition:transform .2s;display:inline-block}
+
+.learn-sec{padding:28px 0}
+.learn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+@media(max-width:900px){.learn-grid{grid-template-columns:1fr}}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px}
+.lc-num{font-family:var(--mono);font-size:28px;font-weight:500;color:var(--teal);opacity:.3;margin-bottom:8px}
+.lc-q{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.3}
+.lc-a{font-size:13px;color:var(--text2);line-height:1.7}
+.lc-a strong{color:var(--text);font-weight:500}
+
+/* SKELETON */
+.sk{background:linear-gradient(90deg,var(--card) 25%,var(--bg3) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.5s infinite;border-radius:4px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-l{height:14px;margin-bottom:10px}.sk-h{height:40px;margin-bottom:14px}
+.w40{width:40%}.w60{width:60%}.w80{width:80%}.w100{width:100%}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(7,9,15,.92);backdrop-filter:blur(12px);z-index:500;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.overlay.show{display:flex}
+.ov-logo{font-family:var(--serif);font-size:44px;font-weight:900;color:var(--teal);animation:br 1.5s ease-in-out infinite}
+@keyframes br{0%,100%{opacity:1}50%{opacity:.3}}
+.ov-msg{font-family:var(--mono);font-size:12px;color:var(--text2);letter-spacing:1px;text-align:center;max-width:300px}
+.ov-steps{display:flex;gap:8px}
+.os{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .3s}
+.os.on{background:var(--teal)}
+.ov-err{background:var(--red2);border:1px solid rgba(255,61,90,.3);border-radius:10px;padding:16px 20px;font-size:13px;color:var(--red);max-width:380px;line-height:1.6;text-align:center}
+.ov-err strong{display:block;margin-bottom:6px;font-size:15px}
+.ov-close{background:var(--red2);border:1px solid rgba(255,61,90,.3);color:var(--red);font-family:var(--mono);font-size:11px;padding:8px 16px;border-radius:6px;cursor:pointer;margin-top:8px}
+
+.footer{border-top:1px solid var(--border);padding:20px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ft-l,.ft-r{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.ft-disc{font-size:11px;color:var(--text3);padding-top:10px;border-top:1px solid var(--border);margin-top:10px;line-height:1.6;width:100%}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <div class="ov-logo">Pulse</div>
+  <div class="ov-msg" id="ovMsg">Starter opp...</div>
+  <div class="ov-steps">
+    <div class="os" id="os0"></div>
+    <div class="os" id="os1"></div>
+    <div class="os" id="os2"></div>
+    <div class="os" id="os3"></div>
+  </div>
+  <div class="ov-err" id="ovErr" style="display:none">
+    <strong id="ovErrTitle">Feil</strong>
+    <span id="ovErrMsg"></span>
+    <button class="ov-close" onclick="closeOverlay()">Lukk og prøv igjen</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="mh-top">
+    <div class="logo">Pulse</div>
+    <div class="mh-date" id="dateDisplay"></div>
+    <div class="live-b"><div class="ldot"></div>Live · Ekte markedsdata</div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker">
+      <div class="ti"><span class="ti-n">Laster markeder...</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="breakingWrap"></div>
+
+  <div class="refbar">
+    <div class="ref-info">Oppdatert: <span id="lastUp">—</span> · Neste: <span id="cd">5:00</span></div>
+    <button class="ref-btn" id="refBtn" onclick="loadAll()">↻ Oppdater nå</button>
+  </div>
+
+  <div class="front-grid">
+    <div class="lead" id="leadEl">
+      <div class="sk sk-l w40" style="margin-bottom:12px"></div>
+      <div class="sk sk-h"></div>
+      <div class="sk sk-l w60"></div>
+      <div style="margin-top:18px">
+        <div class="sk sk-l w100"></div><div class="sk sk-l w80"></div>
+        <div class="sk sk-l w100"></div><div class="sk sk-l w60"></div>
+      </div>
+    </div>
+    <aside id="sidebarEl">
+      <div class="sk sk-l w60" style="margin-bottom:16px"></div>
+      <div class="sk sk-l w100"></div><div class="sk sk-l w100"></div>
+      <div class="sk sk-l w100"></div><div class="sk sk-l w100"></div>
+    </aside>
+  </div>
+
+  <div class="second-row" id="secondEl">
+    <div><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+    <div><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+    <div><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+  </div>
+
+  <div class="explain-sec" id="explainEl">
+    <div class="exp-hdr">
+      <div><div class="exp-title">Forstå hva som skjer</div><div style="font-size:13px;color:var(--text2);margin-top:4px">AI forklarer dagens bevegelser på vanlig norsk</div></div>
+      <div class="ai-chip">AI · Live</div>
+    </div>
+    <div class="exp-grid" id="expGrid">
+      <div class="ec"><div class="sk sk-l w60"></div><div class="sk sk-h"></div><div class="sk sk-l w80"></div></div>
+      <div class="ec"><div class="sk sk-l w60"></div><div class="sk sk-h"></div><div class="sk sk-l w80"></div></div>
+      <div class="ec"><div class="sk sk-l w60"></div><div class="sk sk-h"></div><div class="sk sk-l w80"></div></div>
+      <div class="ec"><div class="sk sk-l w60"></div><div class="sk sk-h"></div><div class="sk sk-l w80"></div></div>
+    </div>
+  </div>
+
+  <div class="learn-sec">
+    <div style="margin-bottom:20px">
+      <div style="font-family:var(--serif);font-size:22px;font-weight:700;margin-bottom:6px">3 ting å forstå etter i dag</div>
+      <div style="font-size:13px;color:var(--text2)">Forklart på vanlig norsk</div>
+    </div>
+    <div class="learn-grid" id="learnGrid">
+      <div class="lc"><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+      <div class="lc"><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+      <div class="lc"><div class="sk sk-l w40"></div><div class="sk sk-h"></div><div class="sk sk-l w100"></div></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="ft-l">© 2026 Pulse · AI Finansavis</div>
+    <div class="ft-r">Yahoo Finance + Anthropic Claude</div>
+    <div class="ft-disc"><strong>Viktig:</strong> Pulse er en AI-generert finansavis for utdanningsformål. Ingenting her er finansiell rådgivning. Invester alltid på eget ansvar og konsulter en autorisert finansrådgiver ved behov.</div>
+  </footer>
+</main>
+
+<script>
+// ── API ──
+// Bruker relativ URL — fungerer automatisk uansett hvilken Vercel URL du har
+const API = '/api/markets';
+
+let cdSecs = 300, cdTimer;
+
+// ── KLOKKE ──
+function clock() {
+  const n = new Date();
+  const days = ['Søndag','Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'];
+  const months = ['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+  document.getElementById('dateDisplay').textContent =
+    `${days[n.getDay()]} ${n.getDate()}. ${months[n.getMonth()]} ${n.getFullYear()} · Kl. ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('lastUp').textContent =
+    `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+setInterval(clock, 1000); clock();
+
+function startCd() {
+  clearInterval(cdTimer); cdSecs = 300;
+  cdTimer = setInterval(() => {
+    cdSecs--;
+    const m = Math.floor(cdSecs/60), s = cdSecs%60;
+    document.getElementById('cd').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    if (cdSecs <= 0) { clearInterval(cdTimer); loadAll(); }
+  }, 1000);
+}
+
+// ── OVERLAY ──
+const MSGS = ['Henter live priser fra børsene...','Analyserer markedsbevegelsene...','Claude skriver dagens artikler...','Bygger finansavisen...'];
+let ovInterval;
+function showOv() {
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('ovErr').style.display = 'none';
+  let i = 0;
+  ovInterval = setInterval(() => {
+    document.getElementById('ovMsg').textContent = MSGS[i % MSGS.length];
+    document.querySelectorAll('.os').forEach((el,j) => el.classList.toggle('on', j === i%4));
+    i++;
+  }, 900);
+}
+function hideOv() {
+  clearInterval(ovInterval);
+  document.getElementById('overlay').classList.remove('show');
+}
+function showErr(title, msg) {
+  clearInterval(ovInterval);
+  document.getElementById('ovMsg').textContent = '';
+  document.querySelectorAll('.os').forEach(el => el.classList.remove('on'));
+  document.getElementById('ovErrTitle').textContent = title;
+  document.getElementById('ovErrMsg').textContent = msg;
+  document.getElementById('ovErr').style.display = 'block';
+}
+function closeOverlay() {
+  hideOv();
+}
+
+// ── HOVED LASTING ──
+async function loadAll() {
+  const btn = document.getElementById('refBtn');
+  btn.disabled = true; btn.textContent = '↻ Laster...';
+  showOv();
+
+  try {
+    const res = await fetch(`${API}?type=newspaper`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    const data = await res.json();
+
+    if (data.error) throw new Error(data.error);
+    if (!data.newspaper) throw new Error('Ingen AI-respons mottatt. Sjekk ANTHROPIC_API_KEY i Vercel.');
+
+    buildTicker(data.marketData || {});
+    buildPage(data.newspaper, data.marketData || {});
+    hideOv();
+    startCd();
+  } catch(e) {
+    console.error(e);
+    showErr('Kunne ikke laste data', e.message + ' — Sjekk at ANTHROPIC_API_KEY er satt i Vercel → Settings → Environment Variables, og at du har redeployet.');
+  }
+
+  btn.disabled = false; btn.textContent = '↻ Oppdater nå';
+}
+
+// ── TICKER ──
+function buildTicker(mkt) {
+  const items = Object.values(mkt)
+    .filter(v => v && !v.error && v.changePercent !== undefined)
+    .map(v => {
+      const up = v.changePercent >= 0;
+      return `<div class="ti"><span class="ti-n">${v.name||v.ticker}</span><span class="ti-p">${v.price}</span><span class="ti-c ${up?'up':'dn'}">${up?'+':''}${v.changePercent?.toFixed(2)}%</span></div><span class="sep">·</span>`;
+    });
+  if (!items.length) return;
+  const doubled = [...items,...items].join('');
+  document.getElementById('ticker').innerHTML = doubled;
+}
+
+// ── SIDE ──
+function buildPage(np, mkt) {
+  // Breaking
+  if (np.breaking) {
+    document.getElementById('breakingWrap').innerHTML = `
+      <div class="breaking"><div class="br-tag">Siste</div><div class="br-txt">${np.breaking}</div></div>`;
+  }
+
+  // Lead story
+  const topMovers = topN(mkt, 6);
+  document.getElementById('leadEl').innerHTML = `
+    <div class="kicker">${np.leadKicker||'Dagens storbilde'}</div>
+    <h1 class="lead-h">${np.leadHeadline||'Markedsoppdatering'}</h1>
+    <div class="byline">Live · <span>Pulse AI-redaksjon</span></div>
+    <div class="body">
+      ${paras(np.leadIntro)}
+      <div class="impact-box">
+        <div class="imp-title">Ekte live-priser akkurat nå</div>
+        ${topMovers.map(s => `
+          <div class="imp-row">
+            <div class="imp-lbl">${s.name} (${s.ticker})</div>
+            <div class="imp-val ${s.changePercent>=0?'up':'dn'}">${s.price} &nbsp;${s.changePercent>=0?'▲':'▼'} ${Math.abs(s.changePercent).toFixed(2)}%</div>
+          </div>`).join('')}
+      </div>
+      ${paras(np.leadContext)}
+    </div>`;
+
+  // Sidebar
+  const sbTickers = ['EQNR.OL','DNB.OL','AKRBP.OL','AAPL','NVDA','TSLA','BTC-USD','ETH-USD','SOL-USD'];
+  const mktRows = sbTickers.map(t => {
+    const d = mkt[t];
+    if (!d||d.error) return `<div class="mkt-row"><div><div class="mkt-name">${t}</div></div><div class="mkt-p" style="color:var(--text3)">—</div></div>`;
+    const up = d.changePercent >= 0;
+    return `<div class="mkt-row">
+      <div><div class="mkt-name">${d.name}</div><div class="mkt-ex">${t}</div></div>
+      <div><div class="mkt-p ${up?'up':'dn'}">${d.price}</div><div class="mkt-c ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(d.changePercent).toFixed(2)}%</div></div>
+    </div>`;
+  }).join('');
+
+  const minis = (np.miniStories||[]).map(s => `
+    <div class="mini">
+      <div class="mini-tag" style="color:var(--teal)">${s.tag}</div>
+      <div class="mini-h">${s.headline}</div>
+      <div class="mini-b">${s.body}</div>
+    </div>`).join('');
+
+  document.getElementById('sidebarEl').innerHTML = `
+    <div class="sb-sec"><div class="sb-hdr">Markeder — Live</div>${mktRows}</div>
+    <div class="sb-sec"><div class="sb-hdr">Andre saker</div>${minis}</div>`;
+
+  // Second row
+  const arts = np.articles || [];
+  document.getElementById('secondEl').innerHTML = arts.slice(0,3).map(a => `
+    <div>
+      <div class="art-kicker" style="color:var(--teal)">${a.kicker}</div>
+      <div class="art-h">${a.headline}</div>
+      <div class="art-b">${a.body}</div>
+    </div>`).join('') || '<div></div><div></div><div></div>';
+
+  // Explain cards
+  const cards = np.explainCards || [];
+  document.getElementById('expGrid').innerHTML = cards.map(c => `
+    <div class="ec ${c.color}" onclick="toggleCard(this)">
+      <div class="ec-q">${c.q}</div>
+      <div class="ec-h">${c.headline}</div>
+      <div class="ec-prev">${c.preview}</div>
+      <div class="ec-full">${paras(c.full)}</div>
+      <button class="exp-btn"><span class="arr">›</span> Les hele forklaringen</button>
+    </div>`).join('');
+
+  // Learnings
+  const learnings = np.learnings || [];
+  document.getElementById('learnGrid').innerHTML = learnings.map(l => `
+    <div class="lc">
+      <div class="lc-num">${l.num}</div>
+      <div class="lc-q">${l.q}</div>
+      <div class="lc-a">${l.a}</div>
+    </div>`).join('');
+}
+
+function paras(text) {
+  if (!text) return '';
+  return text.split('\n\n').filter(p=>p.trim()).map(p=>`<p>${p.trim()}</p>`).join('');
+}
+
+function topN(mkt, n) {
+  return Object.values(mkt)
+    .filter(v => v && !v.error && v.changePercent !== undefined)
+    .sort((a,b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+    .slice(0,n);
+}
+
+function toggleCard(card) {
+  const full = card.querySelector('.ec-full');
+  const btn = card.querySelector('.exp-btn');
+  const open = full.style.display === 'block';
+  full.style.display = open ? 'none' : 'block';
+  btn.innerHTML = open
+    ? '<span class="arr">›</span> Les hele forklaringen'
+    : '<span class="arr" style="transform:rotate(90deg)">›</span> Skjul';
+}
+
+// ── START ──
+loadAll();
+</script>
+</body>
+</html>
