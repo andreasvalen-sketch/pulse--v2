@@ -1,9 +1,25 @@
 {
   "version": 2,
-  "functions": {
-    "api/markets.js": { "maxDuration": 30 }
-  },
   "rewrites": [
     { "source": "/", "destination": "/public/index.html" }
   ]
 }
+```
+
+Klikk **Commit changes** — Vercel deployer automatisk på nytt innen 30 sekunder.
+
+---
+
+Det du fjernet er `"functions"`-blokken som forårsaket feilen. Vercel finner `api/markets.js` automatisk uten at du trenger å spesifisere den — den trenger bare å ligge i en mappe som heter `api` i rotnivå av repoet.
+
+**Sjekk også at mappestrukturen er riktig på GitHub:**
+
+Inne i repoet skal du se:
+```
+pulse-v2/
+├── api/
+│   └── markets.js     ← må være her
+├── public/
+│   └── index.html
+├── vercel.json
+└── package.json
